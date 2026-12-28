@@ -3,7 +3,7 @@ import { applicationState } from "../../state/applicationState.js";
 import { escapeHtml } from "../../utils/escapeHtml.js";
 import { presentName } from "../../utils/presentation.js";
 
-export function messageTime(value: string): string {
+function messageTime(value: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) {
     return "";

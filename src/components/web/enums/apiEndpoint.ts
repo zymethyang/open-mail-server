@@ -19,6 +19,7 @@ export enum ApiEndpoint {
   AddressRouteBlocked = "/api/admin/address-routes/blocked",
   Backup = "/api/admin/backup",
   BackupRestore = "/api/admin/backup/restore",
+  BackupStorageKey = "/api/admin/backup/storage-key",
   MailboxPassword = "/api/admin/mailboxes/password",
   MailboxAccess = "/api/admin/mailboxes/access",
   Settings = "/api/admin/settings",

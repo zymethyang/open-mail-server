@@ -45,6 +45,9 @@ async function copyFileContentsWithRetries(sourcePath: string, destinationPath: 
   try {
     await withTransientFileSystemRetries(() => copyFile(sourcePath, destinationPath));
   } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      return;
+    }
     if (!isTransientFileSystemError(error)) {
       throw error;
     }
@@ -54,13 +57,29 @@ async function copyFileContentsWithRetries(sourcePath: string, destinationPath: 
 }
 
 async function copyPathWithRetries(sourcePath: string, destinationPath: string): Promise<void> {
-  const sourceEntry = await withTransientFileSystemRetries(() => lstat(sourcePath));
+  let sourceEntry;
+  try {
+    sourceEntry = await withTransientFileSystemRetries(() => lstat(sourcePath));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      return;
+    }
+    throw error;
+  }
   if (sourceEntry.isSymbolicLink()) {
     return;
   }
   if (sourceEntry.isDirectory()) {
     await mkdir(destinationPath, { recursive: true });
-    const names = await withTransientFileSystemRetries(() => readdir(sourcePath));
+    let names;
+    try {
+      names = await withTransientFileSystemRetries(() => readdir(sourcePath));
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+        return;
+      }
+      throw error;
+    }
     for (const name of names) {
       await copyPathWithRetries(path.join(sourcePath, name), path.join(destinationPath, name));
     }

@@ -23,7 +23,7 @@ export type AcmeIssuer = (input: {
   accountUrl?: string;
 }) => Promise<AcmeIssuedCertificate>;
 
-export interface AcmeServiceDependencies {
+interface AcmeServiceDependencies {
   storageDirectory: string;
   challengeStore: AcmeChallengeStore;
   resolveHostname: () => Promise<string>;

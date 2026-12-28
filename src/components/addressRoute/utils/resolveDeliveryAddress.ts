@@ -1,7 +1,7 @@
 import { domainOf, normalizeAddress } from "../../text/index.js";
 import type { AddressRoutes } from "../interfaces/addressRoutes.js";
 
-export type RecipientResolution =
+type RecipientResolution =
   | { kind: "mailboxes"; mailboxAddresses: string[] }
   | { kind: "missing" }
   | { kind: "external" };

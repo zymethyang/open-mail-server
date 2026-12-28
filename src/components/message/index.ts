@@ -169,6 +169,21 @@ function createMessageRepository(storageDirectory: string, events: MailboxEvents
       });
     },
 
+    async countMessages(address, folderName) {
+      return withLock(lockName(address), async () => {
+        const state = await readState(address);
+        const folder = requireFolder(state, folderName);
+        const summaries = await readIndex(address, folder.storageName);
+        let unseen = 0;
+        for (const summary of summaries) {
+          if (!summary.seen) {
+            unseen += 1;
+          }
+        }
+        return { total: summaries.length, unseen };
+      });
+    },
+
     async mailboxSize(address) {
       return withLock(lockName(address), async () => {
         const state = await readState(address);
@@ -428,6 +443,10 @@ export class MessageRepository implements MessageRepositoryContract {
 
   listMessages(address: string, folderName: string) {
     return this.repository.listMessages(address, folderName);
+  }
+
+  countMessages(address: string, folderName: string) {
+    return this.repository.countMessages(address, folderName);
   }
 
   mailboxSize(address: string) {

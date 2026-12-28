@@ -2,7 +2,7 @@ import { BlockList } from "node:net";
 import { lookupIsMissingName } from "../dnsLookup.js";
 import type { MailAuthenticationLookup } from "../interfaces/mailAuthenticationLookup.js";
 
-export type SenderPolicyResult = "pass" | "fail" | "softfail" | "neutral" | "none" | "temperror" | "permerror";
+type SenderPolicyResult = "pass" | "fail" | "softfail" | "neutral" | "none" | "temperror" | "permerror";
 
 const maximumPolicyDepth = 10;
 

@@ -16,7 +16,10 @@ npm ci
 ```bash
 npm run check
 npm test
+npm run test:e2e
 ```
+
+`npm run test:e2e` builds the server and web client, starts the app with `OPEN_MAIL_HTTP=true` on port 443, runs the Playwright end-to-end tests against a real Chromium browser (one worker at a time), and then stops the app. It is slower than the unit tests, so run it after `npm test` passes.
 
 4. Build the server and the web client.
 
@@ -35,5 +38,5 @@ npm start
 ## Submitting a pull request
 
 - Keep the change focused on one thing.
-- Make sure `npm run check` and `npm test` both pass.
+- Make sure `npm run check`, `npm test`, and `npm run test:e2e` all pass.
 - Describe what changed and why in the pull request.

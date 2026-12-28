@@ -13,6 +13,7 @@ import { currentRouteGeneration } from "../../state/routeGeneration.js";
 import { mailboxActions } from "./actions.js";
 import { openComposer, renderComposer } from "./composer.js";
 import { folderLabel, messageButton } from "./messageList.js";
+import { resolveFolderName } from "./folderResolver.js";
 import { bindMessages, openMessage } from "./messagePane.js";
 
 function folderIconName(storageName: string): ButtonIconName {
@@ -81,6 +82,11 @@ export async function renderMailbox(): Promise<void> {
   if (request !== mailboxRequest) {
     return;
   }
+  // WS3-01 fix: normalize the selected folder to the server-known storage name
+  // before issuing any folder-addressed request. A stale or display-cased
+  // folderName (for example "Sent" left over after a compose+send) would
+  // otherwise be sent verbatim and 404 on every message read.
+  applicationState.folderName = resolveFolderName(folderPayload.folders, applicationState.folderName);
   const messagePayload = await requestJson<{ messages: MessageSummary[] }>(
     folderMessagesPath(applicationState.folderName)
   );
@@ -123,10 +129,20 @@ export async function renderMailbox(): Promise<void> {
     renderComposer();
   }
   if (applicationState.messageIdentifier) {
-    try {
-      await openMessage(applicationState.messageIdentifier);
-    } catch {
+    // WS3-01 round-2 fix: only reopen when the message is actually in the
+    // folder being shown. A stale identifier left over from a previous folder
+    // (for example after compose+send moved the view to Sent) would otherwise
+    // be read against the new folder and 404. Mirrors the stillListed guard
+    // in refreshOpenMailbox.
+    const stillListed = messagePayload.messages.some((message) => message.identifier === applicationState.messageIdentifier);
+    if (!stillListed) {
       applicationState.messageIdentifier = "";
+    } else {
+      try {
+        await openMessage(applicationState.messageIdentifier);
+      } catch {
+        applicationState.messageIdentifier = "";
+      }
     }
   }
 }
@@ -139,13 +155,17 @@ export async function refreshOpenMailbox(): Promise<void> {
     return;
   }
   const request = ++mailboxRefreshRequest;
-  const folderName = applicationState.folderName;
   const search = document.querySelector<HTMLInputElement>("#message-search");
   const query = search?.value || "";
   const folderPayload = await requestJson<{ folders: MailFolder[] }>(ApiEndpoint.Folders);
-  if (request !== mailboxRefreshRequest || !layout.isConnected || applicationState.folderName !== folderName) {
+  if (request !== mailboxRefreshRequest || !layout.isConnected) {
     return;
   }
+  // WS3-01 fix: normalize the selected folder to the server-known storage name
+  // against the freshly fetched folder list before issuing any folder-addressed
+  // request, so a display-cased or stale folderName can never 404 a read.
+  applicationState.folderName = resolveFolderName(folderPayload.folders, applicationState.folderName);
+  const folderName = applicationState.folderName;
   const messagePayload = await requestJson<{ messages: MessageSummary[] }>(
     folderMessagesPath(folderName, query)
   );

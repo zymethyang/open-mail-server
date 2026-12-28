@@ -1,19 +1,19 @@
 .gate {
-  --gate-ink: #0c1b2a;
-  --gate-ink-muted: #3d4f63;
+  --gate-ink: #111111;
+  --gate-ink-muted: #595959;
   --gate-surface: #ffffff;
-  --gate-surface-border: #c5d0de;
-  --gate-primary: #0b57d0;
+  --gate-surface-border: #c4c4c4;
+  --gate-primary: #111111;
   --gate-on-primary: #ffffff;
-  --gate-primary-hover: #0842a0;
-  --gate-ring: #0b57d0;
-  --gate-atmosphere-a: #d9e7f6;
-  --gate-atmosphere-b: #eef3f8;
-  --gate-atmosphere-c: #cfe0f0;
-  --gate-accent: #0f766e;
-  --gate-error-bg: #fef2f2;
-  --gate-error-fg: #991b1b;
-  --gate-shadow: 0 8px 24px rgba(12, 27, 42, 0.08);
+  --gate-primary-hover: #262626;
+  --gate-ring: #111111;
+  --gate-atmosphere-a: #f0f0f0;
+  --gate-atmosphere-b: #ffffff;
+  --gate-atmosphere-c: #e4e4e4;
+  --gate-accent: #111111;
+  --gate-error-bg: #ffffff;
+  --gate-error-fg: #111111;
+  --gate-shadow: 0 8px 24px rgba(17, 17, 17, 0.06);
   --gate-font-display: "Outfit", "Segoe UI", "Helvetica Neue", sans-serif;
   --gate-font-body: "Work Sans", "Segoe UI", "Helvetica Neue", sans-serif;
   --gate-motion-enter: 420ms;
@@ -40,11 +40,11 @@
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 18% 22%, rgba(11, 87, 208, 0.14), transparent 42%),
-    radial-gradient(circle at 82% 78%, rgba(15, 118, 110, 0.12), transparent 46%),
+    radial-gradient(circle at 18% 22%, rgba(17, 17, 17, 0.04), transparent 42%),
+    radial-gradient(circle at 82% 78%, rgba(17, 17, 17, 0.03), transparent 46%),
     repeating-linear-gradient(
       -18deg,
-      rgba(12, 27, 42, 0.035) 0 1px,
+      rgba(17, 17, 17, 0.035) 0 1px,
       transparent 1px 14px
     );
 }
@@ -125,7 +125,7 @@
 .gate .panel {
   background: var(--gate-surface);
   border: 1px solid var(--gate-surface-border);
-  border-radius: 16px;
+  border-radius: var(--radius-panel);
   box-shadow: var(--gate-shadow);
   color: var(--gate-ink);
   transition: box-shadow 180ms var(--gate-motion-ease);
@@ -138,14 +138,14 @@
 }
 
 .gate .panel:focus-within {
-  box-shadow: 0 12px 32px rgba(12, 27, 42, 0.12);
+  box-shadow: 0 12px 32px rgba(17, 17, 17, 0.1);
 }
 
 .gate .panel h2 {
   margin: 0 0 16px;
   color: var(--gate-ink);
   font-family: var(--gate-font-display);
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
@@ -161,7 +161,7 @@
 .gate .panel textarea {
   min-height: 44px;
   border-color: var(--gate-surface-border);
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--gate-surface);
   color: var(--gate-ink);
 }
@@ -179,11 +179,11 @@
 .gate .panel .error-summary {
   background: var(--gate-error-bg);
   color: var(--gate-error-fg);
-  border-color: transparent;
+  border-color: var(--gate-ink);
 }
 
 .gate .primary-button {
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--gate-primary);
   color: var(--gate-on-primary);
   border-color: var(--gate-primary);
@@ -202,7 +202,7 @@
 }
 
 .gate .quiet-button {
-  border-radius: 12px;
+  border-radius: var(--radius);
   font-family: var(--gate-font-body);
   font-weight: 600;
 }

@@ -5,12 +5,12 @@ export interface SessionAccount {
   oneTimePasswordEnabled?: boolean;
 }
 
-export interface OrganizationProfile {
+interface OrganizationProfile {
   displayName: string;
   domain: string;
 }
 
-export interface DnsRecord {
+interface DnsRecord {
   type: string;
   host: string;
   value: string;
@@ -62,7 +62,7 @@ export interface ListenerReport {
   detail: string;
 }
 
-export interface PublicPortCheck {
+interface PublicPortCheck {
   port: number;
   result: string;
   detail?: string;
@@ -140,7 +140,7 @@ export interface MessageSummary {
   attachmentNames?: string[];
 }
 
-export interface MessageAttachment {
+interface MessageAttachment {
   fileName: string;
   contentIdentifier?: string;
   contentType?: string;
@@ -179,7 +179,7 @@ export interface ComposerAttachment {
   preview?: boolean;
 }
 
-export interface RelaySettings {
+interface RelaySettings {
   enabled: boolean;
   host: string;
   port: number;

@@ -23,9 +23,11 @@
 }
 .brand { display: flex; gap: var(--space-3); align-items: center; }
 .brand-mark { width: 36px; height: 36px; display: block; }
+.brand strong { font-size: 18px; font-weight: 600; line-height: 1.4; color: var(--color-ink-900); }
+.sidebar-footer p { font-size: 14px; color: var(--color-ink-600); }
 .nav-icon { width: 18px; height: 18px; flex: none; }
 .sidebar nav { display: grid; gap: var(--space-2); }
-.panel, .card { border-radius: var(--radius); }
+.panel, .card { border-radius: var(--radius-panel); }
 .nav-link {
   display: flex;
   align-items: center;
@@ -37,8 +39,8 @@
   border-radius: var(--radius);
   transition: background-color var(--duration) ease, border-color var(--duration) ease, color var(--duration) ease;
 }
-.nav-link:hover { background: #eef3fb; border-color: transparent; }
-.nav-link[aria-current="page"] { background: var(--color-mail-selected, #d3e3fd); border-color: transparent; color: #041e49; font-weight: 650; }
+.nav-link:hover { background: var(--color-ink-25); border-color: transparent; }
+.nav-link[aria-current="page"] { background: var(--color-ink-100); border-color: transparent; color: var(--color-ink-950); font-weight: 650; }
 .sidebar-footer { margin-top: auto; display: grid; gap: var(--space-2); }
 .main {
   display: flex;
@@ -48,8 +50,8 @@
   min-width: 0;
   overflow: visible;
   padding: var(--space-5);
-  background: var(--color-mail-canvas, #f6f8fc);
+  background: var(--color-ink-25);
 }
-.main:has(.mailbox) { overflow: hidden; height: 100%; min-height: 0; padding: 8px 12px 12px 0; background: var(--color-mail-canvas, #f6f8fc); }
+.main:has(.mailbox) { overflow: hidden; height: 100%; min-height: 0; padding: 8px 12px 12px 0; background: var(--color-ink-25); }
 
 .nav-link { gap: 8px; }

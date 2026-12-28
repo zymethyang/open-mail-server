@@ -7,6 +7,17 @@ const tails = new Map<string, Promise<void>>();
 const lockDirectory = path.join(os.tmpdir(), "open-mail-server-file-locks");
 const staleLockMilliseconds = 15_000;
 const refreshLockMilliseconds = 5_000;
+const MAX_TAIL_ENTRIES = 100;
+
+function evictOldestTail(): void {
+  if (tails.size <= MAX_TAIL_ENTRIES) {
+    return;
+  }
+  const oldestKey = tails.keys().next().value;
+  if (oldestKey) {
+    tails.delete(oldestKey);
+  }
+}
 
 export function fileLockPath(name: string): string {
   return path.join(lockDirectory, createHash("sha256").update(name).digest("hex"));
@@ -63,6 +74,11 @@ export function withLock<T>(name: string, work: () => Promise<T>): Promise<T> {
       await release();
     }
   });
+
+  if (!tails.has(name) && tails.size >= MAX_TAIL_ENTRIES) {
+    evictOldestTail();
+  }
+
   tails.set(
     name,
     current.then(

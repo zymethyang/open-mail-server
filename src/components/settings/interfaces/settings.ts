@@ -5,6 +5,22 @@ export interface MailRelaySettings {
   host: string;
   port: number;
   username: string;
+  /**
+   * Relay password is stored encrypted at rest using AES-256-GCM via secureStorage.
+   * 
+   * SECURITY WARNING: The storage-key file (storage-key) provides the encryption key.
+   * Anyone with access to this file can decrypt all stored secrets including the relay password.
+   * 
+   * PROTECTION REQUIREMENTS:
+   * - Protect the storage-key file with OS-level access controls (filesystem permissions)
+   * - Use Docker volume isolation or encrypted filesystems for the storage directory
+   * - Restrict access to the storage directory to the server process only
+   * - Never commit the storage-key file to version control
+   * - Consider using a separate encryption key derived from a user-provided passphrase
+   *   for high-security deployments (not yet implemented)
+   * 
+   * The password is held in memory as plaintext during relay connection establishment.
+   */
   password: string;
   security: RelaySecurity;
 }
@@ -37,7 +53,7 @@ export interface ServerSettings {
   limits: StorageLimits;
 }
 
-export interface PublicServerSettings {
+interface PublicServerSettings {
   publicHostname: string;
   relay: {
     enabled: boolean;
@@ -54,7 +70,7 @@ export interface PublicServerSettings {
 export interface SettingsRepository {
   read(): Promise<ServerSettings>;
   update(input: {
-    publicHostname: string;
+    publicHostname?: string;
     relay: {
       enabled: boolean;
       host: string;

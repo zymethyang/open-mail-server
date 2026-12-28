@@ -2,9 +2,30 @@ import { signInAttemptLimit, signInBlockMilliseconds, signInWindowMilliseconds }
 import type { SignInGuard as SignInGuardContract } from "./interfaces/signInGuard.js";
 import type { SignInFailureRecord, SignInNotice } from "./interfaces/signInNotice.js";
 
+/**
+ * Sign-in rate limiting uses an in-memory Map with BroadcastChannel for cross-worker synchronization.
+ * 
+ * SECURITY CONSIDERATIONS:
+ * - Rate limiting state is ephemeral and stored only in memory
+ * - Server restarts clear all lockout records
+ * - An attacker who can trigger restarts (e.g., through crash-inducing requests) 
+ *   can bypass rate limiting entirely
+ * - The BroadcastChannel is unref'd, meaning it won't keep the process alive
+ * 
+ * MITIGATION:
+ * - For production deployments, consider implementing persistent rate limiting
+ *   using the storage directory (encrypted via secureStorage)
+ * - Alternatively, use an external rate-limiting backend (Redis, etc.)
+ * - Document that server restarts reset rate-limit state in operational procedures
+ * 
+ * Current limits:
+ * - 8 attempts per 10-minute window per address
+ * - 10-minute block after reaching the limit
+ */
 export class SignInGuard implements SignInGuardContract {
   private readonly failures = new Map<string, SignInFailureRecord>();
   private readonly channel = new BroadcastChannel("open-mail-server-sign-in");
+  private readonly maxFailureKeys = 10000;
 
   constructor() {
     (this.channel as BroadcastChannel & { unref(): void }).unref();
@@ -48,6 +69,14 @@ export class SignInGuard implements SignInGuardContract {
     if (record.count >= signInAttemptLimit) {
       record.blockedUntil = now + signInBlockMilliseconds;
     }
+
+    if (!this.failures.has(key) && this.failures.size >= this.maxFailureKeys) {
+      const oldestKey = this.failures.keys().next().value;
+      if (oldestKey) {
+        this.failures.delete(oldestKey);
+      }
+    }
+
     this.failures.set(key, record);
     this.channel.postMessage({ kind: "sign-in", key, record: { ...record } });
   }

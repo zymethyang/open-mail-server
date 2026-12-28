@@ -43,4 +43,37 @@ describe("session repository interface", () => {
       await removeTemporaryStorage(storageDirectory);
     }
   });
+
+  it("extends session expiry on read only when close to expiring", async () => {
+    const storageDirectory = await createTemporaryStorage();
+    const repository: SessionRepositoryContract = new SessionRepository(storageDirectory);
+    try {
+      const created = await repository.create("slide@acme.test", AccountRole.Member);
+      const filePath = path.join(storageDirectory, "sessions.json");
+
+      const beforeRead = await readJson<{ sessions: Record<string, SessionRecord> }>(filePath);
+      const expiresAtBefore = beforeRead.sessions[created.identifier].expiresAt;
+
+      await repository.read(created.identifier);
+
+      const afterFirstRead = await readJson<{ sessions: Record<string, SessionRecord> }>(filePath);
+      const expiresAtAfterFirstRead = afterFirstRead.sessions[created.identifier].expiresAt;
+
+      assert.equal(expiresAtAfterFirstRead, expiresAtBefore);
+
+      const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+      const stored = await readJson<{ sessions: Record<string, SessionRecord> }>(filePath);
+      stored.sessions[created.identifier].expiresAt = Date.now() + sevenDaysMs - 30 * 1000;
+      await writeJson(filePath, stored);
+
+      await repository.read(created.identifier);
+
+      const afterSecondRead = await readJson<{ sessions: Record<string, SessionRecord> }>(filePath);
+      const expiresAtAfterSecondRead = afterSecondRead.sessions[created.identifier].expiresAt;
+
+      assert.equal(expiresAtAfterSecondRead > Date.now() + sevenDaysMs - 65 * 1000, true);
+    } finally {
+      await removeTemporaryStorage(storageDirectory);
+    }
+  });
 });

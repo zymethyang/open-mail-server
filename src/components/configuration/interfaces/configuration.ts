@@ -13,4 +13,5 @@ export interface Configuration {
   configuredDomain: string;
   publicHostname: string;
   secureWeb: boolean;
+  loopbackOnlySetup?: boolean;
 }

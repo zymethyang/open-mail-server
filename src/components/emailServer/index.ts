@@ -13,6 +13,7 @@ import { serviceNames, ServiceName } from "./serviceNames.js";
 import { WorkerMessageKind } from "./enums/workerMessageKind.js";
 import type { WorkerMessage } from "./interfaces/workerMessage.js";
 import type { RunningEmailServer } from "./interfaces/runningEmailServer.js";
+import { printSecurityWarning } from "./utils/securityWarning.js";
 export type { RunningEmailServer };
 
 export async function startEmailServer(options?: {
@@ -21,6 +22,9 @@ export async function startEmailServer(options?: {
   mailAuthenticationLookup?: MailAuthenticationLookup;
 }): Promise<RunningEmailServer> {
   const configuration = await resolveConfiguration(options);
+  if (configuration.host === "0.0.0.0") {
+    printSecurityWarning();
+  }
   await ensureMailCertificate(configuration);
   const mailExchangeResolver = options?.mailExchangeResolver || new DnsMailExchangeResolver();
   const mailAuthenticationLookup = options?.mailAuthenticationLookup || dnsMailAuthenticationLookup();

@@ -7,7 +7,7 @@ export interface SessionRecord {
   csrfToken: string;
 }
 
-export interface SessionCreation {
+interface SessionCreation {
   identifier: string;
   csrfToken: string;
 }

@@ -6,7 +6,7 @@ let mailboxEventSource: EventSource | null = null;
 let watchedMailboxAddress = "";
 let mailboxRefreshTimer = 0;
 
-export function watchMailbox(address: string): void {
+function watchMailbox(address: string): void {
   if (mailboxEventSource && watchedMailboxAddress === address) {
     return;
   }

@@ -165,6 +165,8 @@ export async function storeCertificateMaterial(
   const prepared = prepareCertificateMaterial(certificatePem, privateKeyPem, intermediateCertificatesPem);
   const directory = path.join(storageDirectory, "certificates");
   await mkdir(directory, { recursive: true });
+  // Set directory permissions to 0o700 to prevent directory listing
+  await chmod(directory, 0o700).catch(() => undefined);
   const certificatePath = path.join(directory, "certificate.pem");
   const keyPath = path.join(directory, "private-key.pem");
   await writeFile(certificatePath, prepared.certificate, { encoding: "utf8", mode: 0o644 });

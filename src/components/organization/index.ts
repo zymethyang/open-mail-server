@@ -3,13 +3,8 @@ import path from "node:path";
 import type { OrganizationRepository as OrganizationRepositoryContract } from "./interfaces/organizationRepository.js";
 import type { OrganizationRecord } from "./interfaces/organizationRecord.js";
 import { assertPublicAddress, isPublicInternetAddress } from "../publicPort/utils/checkedAddress.js";
-import { cleanDisplayName, domainOf, isValidAddress, normalizeAddress } from "../text/index.js";
-import { withLock } from "../jsonFile/index.js";
-import { readJson, writeJson } from "../jsonFile/index.js";
-
-function isDomain(value: string): boolean {
-  return value.length > 0 && value.length <= 253 && /^(?:[a-z0-9-]+\.)*[a-z0-9-]+$/.test(value);
-}
+import { cleanDisplayName, domainOf, isDomain, isValidAddress, normalizeAddress } from "../text/index.js";
+import { readJson, withLock, writeJson } from "../jsonFile/index.js";
 
 function rememberedPublicAddress(value: unknown): string {
   const address = String(value ?? "").trim();
@@ -24,7 +19,7 @@ function rememberedAdministratorAddress(value: unknown, domain: string): string 
   return address;
 }
 
-export function createOrganizationRepository(storageDirectory: string): OrganizationRepositoryContract {
+function createOrganizationRepository(storageDirectory: string): OrganizationRepositoryContract {
   const filePath = path.join(storageDirectory, "organization.json");
 
   return {

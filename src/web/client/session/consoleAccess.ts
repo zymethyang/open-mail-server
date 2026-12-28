@@ -48,11 +48,11 @@ export function isOverviewPath(pathName: string): boolean {
   return pathName === "/overview" || pathName.startsWith("/overview/");
 }
 
-export function isMailboxPath(pathName: string): boolean {
+function isMailboxPath(pathName: string): boolean {
   return pathName === "/mailbox" || pathName.startsWith("/mailbox/");
 }
 
-export function isAccountPath(pathName: string): boolean {
+function isAccountPath(pathName: string): boolean {
   return pathName === "/account" || pathName.startsWith("/account/");
 }
 

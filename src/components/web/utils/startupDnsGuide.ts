@@ -6,7 +6,7 @@ import { SettingsRepository } from "../../settings/index.js";
 import type { StartupDnsGuide } from "../interfaces/dnsGuide.js";
 import { createDnsGuide } from "./dnsGuide.js";
 
-export function mailHostname(publicHostname: string, configuredHostname: string, domain: string, configuredDomain: string): string {
+function mailHostname(publicHostname: string, configuredHostname: string, domain: string, configuredDomain: string): string {
   return publicHostname.trim() || configuredHostname.trim() || domain || configuredDomain || "localhost";
 }
 

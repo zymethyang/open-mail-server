@@ -5,7 +5,7 @@ const markerFileName = "acme-managed";
 const accountKeyFileName = "acme-account-key.pem";
 const accountUrlFileName = "acme-account.url";
 
-export function certificateDirectory(storageDirectory: string): string {
+function certificateDirectory(storageDirectory: string): string {
   return path.join(storageDirectory, "certificates");
 }
 
@@ -72,5 +72,5 @@ export async function readAcmeAccountUrl(storageDirectory: string): Promise<stri
 export async function storeAcmeAccountUrl(storageDirectory: string, accountUrl: string): Promise<void> {
   const directory = certificateDirectory(storageDirectory);
   await mkdir(directory, { recursive: true });
-  await writeFile(path.join(directory, accountUrlFileName), `${accountUrl.trim()}\n`, { encoding: "utf8", mode: 0o644 });
+  await writeFile(path.join(directory, accountUrlFileName), `${accountUrl.trim()}\n`, { encoding: "utf8", mode: 0o600 });
 }

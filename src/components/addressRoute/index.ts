@@ -1,6 +1,6 @@
 import { isIP } from "node:net";
 import path from "node:path";
-import { domainOf, isValidAddress, normalizeAddress } from "../text/index.js";
+import { domainOf, isDomain, isValidAddress, normalizeAddress } from "../text/index.js";
 import { readJson, writeJson, withLock } from "../jsonFile/index.js";
 import type { AddressAlias, AddressList, AddressRoutes, CatchAllMailbox } from "./interfaces/addressRoutes.js";
 
@@ -16,10 +16,6 @@ function emptyRoutes(): AddressRoutes {
     blockedDomains: [],
     blockedRemoteAddresses: []
   };
-}
-
-function isDomain(value: string): boolean {
-  return value.length > 0 && value.length <= 253 && /^(?:[a-z0-9-]+\.)*[a-z0-9-]+$/.test(value);
 }
 
 function routeError(message: string): Error {
@@ -76,7 +72,7 @@ function cleanRoutes(stored: Partial<AddressRoutes> | null): AddressRoutes {
   return routes;
 }
 
-export function createAddressRouteRepository(storageDirectory: string) {
+function createAddressRouteRepository(storageDirectory: string) {
   const filePath = path.join(storageDirectory, "address-routes.json");
 
   async function readUnlocked(): Promise<AddressRoutes> {

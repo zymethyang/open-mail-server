@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { createProtocolReader, dotStuff } from "../../../src/components/protocol/index.js";
 import { describeListenError, listen } from "../../../src/components/protocol/utils/listen.js";
 import { readResponse } from "../../support/protocolClient.js";
+import { closeServer } from "../../support/closeServer.js";
 
 describe("protocol logic", () => {
   it("describes listener failures", () => {
@@ -49,7 +50,7 @@ describe("protocol logic", () => {
       assert.equal(await line, "DATA");
       assert.equal((await block).toString("utf8"), "hello\r\n.secret\r\n");
     } finally {
-      pair.close();
+      await pair.close();
     }
 
     const literalPair = await openPair();
@@ -68,7 +69,7 @@ describe("protocol logic", () => {
       assert.equal(received.line, "A001 LOGIN {5}");
       assert.equal(received.value.toString("utf8"), "hello");
     } finally {
-      literalPair.close();
+      await literalPair.close();
     }
   });
 
@@ -89,7 +90,7 @@ describe("protocol logic", () => {
       const response = await readResponse(pair.client);
       assert.match(response, /^552 /);
     } finally {
-      pair.close();
+      await pair.close();
     }
   });
 
@@ -103,12 +104,12 @@ describe("protocol logic", () => {
       const response = await readResponse(pair.client);
       assert.match(response, /^552 /);
     } finally {
-      pair.close();
+      await pair.close();
     }
   });
 });
 
-function openPair(): Promise<{ client: net.Socket; serverSocket: net.Socket; close(): void }> {
+function openPair(): Promise<{ client: net.Socket; serverSocket: net.Socket; close(): Promise<void> }> {
   const server = net.createServer();
   return listen(server, 0, "127.0.0.1").then(
     (port) =>
@@ -116,7 +117,7 @@ function openPair(): Promise<{ client: net.Socket; serverSocket: net.Socket; clo
         const client = net.connect(port, "127.0.0.1");
         const fail = (error: Error) => {
           client.destroy();
-          server.close();
+          void closeServer(server);
           reject(error);
         };
         server.once("connection", (serverSocket) => {
@@ -124,10 +125,10 @@ function openPair(): Promise<{ client: net.Socket; serverSocket: net.Socket; clo
           resolve({
             client,
             serverSocket,
-            close() {
+            close: async () => {
               client.destroy();
               serverSocket.destroy();
-              server.close();
+              await closeServer(server);
             }
           });
         });

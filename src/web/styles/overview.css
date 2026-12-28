@@ -1,10 +1,10 @@
 .metric-grid { display: grid; gap: var(--space-3); }
 .metric-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: var(--space-4); }
 .metric { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 112px; }
-.metric strong { font-size: 28px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.metric strong { font-size: 24px; line-height: 1.25; font-weight: 700; font-variant-numeric: tabular-nums; }
 a.metric-link { color: inherit; text-decoration: none; cursor: pointer; }
-a.metric-link:hover { border-color: var(--color-primary); }
-.metric-action { color: var(--color-primary); font-weight: 650; }
+a.metric-link:hover { border-color: var(--color-secondary); }
+.metric-action { color: var(--color-ink-950); font-weight: 650; border-bottom: 1px solid var(--color-ink-950); }
 .mail-chart { position: relative; }
 .mail-chart-legend { display: flex; gap: var(--space-4); margin-bottom: var(--space-3); }
 .mail-chart-legend span { display: inline-flex; align-items: center; gap: 8px; }
@@ -24,8 +24,8 @@ a.metric-link:hover { border-color: var(--color-primary); }
 .mail-chart-svg { width: 100%; height: auto; display: block; }
 .mail-chart-grid { stroke: var(--color-border); stroke-width: 1; }
 .mail-chart-axis { fill: var(--color-muted-foreground); font-size: 12px; font-family: var(--font-family); }
-.mail-chart-incoming-area { fill: rgba(37, 99, 235, 0.14); }
-.mail-chart-outgoing-area { fill: rgba(15, 118, 110, 0.12); }
+.mail-chart-incoming-area { fill: rgba(26, 26, 26, 0.07); }
+.mail-chart-outgoing-area { fill: none; }
 .mail-chart-incoming-line,
 .mail-chart-outgoing-line { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .mail-chart-incoming-line { stroke: var(--color-chart-incoming); }
@@ -43,7 +43,7 @@ a.metric-link:hover { border-color: var(--color-primary); }
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-background);
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8px 20px rgba(17, 17, 17, 0.1);
   pointer-events: none;
 }
 .mail-chart-tooltip p { margin: 0; }

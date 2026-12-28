@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 
-export function encodeBase64Url(value: Buffer | string): string {
+function encodeBase64Url(value: Buffer | string): string {
   const buffer = Buffer.isBuffer(value) ? value : Buffer.from(value, "utf8");
   return buffer.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }

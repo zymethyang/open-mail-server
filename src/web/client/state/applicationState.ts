@@ -2,7 +2,7 @@ import { MailFolderName } from "../enums/mailFolderName.js";
 import type { Bootstrap, ComposeDraft, ComposerAttachment } from "../interfaces/models.js";
 import type { ShellMode } from "../session/consoleAccess.js";
 
-export class ApplicationState {
+class ApplicationState {
   bootstrap: Bootstrap | null = null;
   folderName: string = MailFolderName.Inbox;
   messageIdentifier = "";

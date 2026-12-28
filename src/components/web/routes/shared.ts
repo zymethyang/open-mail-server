@@ -11,13 +11,14 @@ import { createSnippet } from "../../mime/index.js";
 import type { ServerRequest, PendingSignIn } from "../interfaces/serverRequest.js";
 
 export function writeSessionCookie(response: http.ServerResponse, identifier: string, secure: boolean): void {
+  const prefix = secure ? "__Host-" : "";
   response.setHeader("Set-Cookie", [
-    cookieLine("session", identifier, secure, identifier ? 7 * 24 * 60 * 60 : 0),
-    cookieLine("pending", "", secure, 0)
+    cookieLine(`${prefix}session`, identifier, secure, identifier ? 7 * 24 * 60 * 60 : 0),
+    cookieLine(`${prefix}pending`, "", secure, 0)
   ]);
 }
 
-export function cookieLine(name: string, value: string, secure: boolean, maxAge: number): string {
+function cookieLine(name: string, value: string, secure: boolean, maxAge: number): string {
   const secureFlag = secure ? "; Secure" : "";
   return `${name}=${encodeURIComponent(value)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${secureFlag}`;
 }
@@ -35,6 +36,10 @@ export function readCookies(request: http.IncomingMessage): Record<string, strin
   return cookies;
 }
 
+export function readSessionIdentifier(cookies: Record<string, string>): string {
+  return cookies["__Host-session"] || cookies["session"] || "";
+}
+
 export function connectionIsSecure(request: http.IncomingMessage): boolean {
   if (request.socket instanceof tls.TLSSocket && request.socket.encrypted) {
     return true;
@@ -50,6 +55,25 @@ export function connectionIsSecure(request: http.IncomingMessage): boolean {
 }
 
 const pendingSignIns = new Map<string, PendingSignIn>();
+
+/**
+ * Periodic cleanup interval for pending sign-in entries.
+ * Runs every 60 seconds to remove expired entries.
+ * This prevents memory accumulation from stale entries.
+ */
+const cleanupInterval = setInterval(() => {
+  const now = Date.now();
+  for (const [identifier, pending] of pendingSignIns) {
+    if (pending.expiresAt <= now) {
+      pendingSignIns.delete(identifier);
+    }
+  }
+}, 60000);
+
+// Ensure cleanup interval doesn't keep the process alive
+if (cleanupInterval && typeof cleanupInterval.unref === "function") {
+  cleanupInterval.unref();
+}
 
 export function writePendingSignIn(response: http.ServerResponse, address: string, secure: boolean): void {
   const now = Date.now();

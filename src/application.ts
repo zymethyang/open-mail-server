@@ -2,6 +2,7 @@ import os from "node:os";
 import { startEmailServer } from "./components/emailServer/index.js";
 import { startupBanner } from "./components/emailServer/utils/startupBanner.js";
 import { readStartupDnsGuide } from "./components/web/utils/startupDnsGuide.js";
+import { loadConfiguration } from "./components/configuration/index.js";
 
 function networkAddresses(): string[] {
   const addresses: string[] = [];
@@ -18,7 +19,13 @@ function networkAddresses(): string[] {
   return addresses;
 }
 
-const running = await startEmailServer();
+const baseConfiguration = loadConfiguration();
+const configuration = {
+  ...baseConfiguration,
+  secureWeb: process.env.OPEN_MAIL_HTTP === "true" ? false : baseConfiguration.secureWeb
+};
+
+const running = await startEmailServer({ configuration });
 const started = running.listeners.filter((listener) => listener.started);
 if (!started.length) {
   console.error("No listeners started.");

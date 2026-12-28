@@ -9,8 +9,16 @@ export function presentName(name: unknown): string {
   return trimmed;
 }
 
+export const messagePreviewStylesheetPath = "/styles/messagePreview.css";
+
+export const messageFrameHeightProperty = "--message-frame-height";
+
 export function previewDocument(body: string): string {
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;}img{max-width:100%;height:auto;}</style></head><body>${body}</body></html>`;
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="${messagePreviewStylesheetPath}"></head><body>${body}</body></html>`;
+}
+
+function setFrameHeight(frame: HTMLIFrameElement, height: string): void {
+  frame.style.setProperty(messageFrameHeightProperty, height);
 }
 
 export function bindMessageFrame(frame: HTMLIFrameElement): void {
@@ -19,12 +27,12 @@ export function bindMessageFrame(frame: HTMLIFrameElement): void {
     if (!frameDocument) {
       return;
     }
-    frame.style.height = "0px";
+    setFrameHeight(frame, "0px");
     const documentHeight = frameDocument.documentElement.scrollHeight;
-    frame.style.height = `${documentHeight}px`;
+    setFrameHeight(frame, `${documentHeight}px`);
     const fittedHeight = frameDocument.documentElement.scrollHeight;
     if (fittedHeight !== documentHeight) {
-      frame.style.height = `${fittedHeight}px`;
+      setFrameHeight(frame, `${fittedHeight}px`);
     }
   };
   frame.addEventListener("load", () => {

@@ -1,6 +1,6 @@
 import type net from "node:net";
 
-export type LineResult = void | "collect-data" | Promise<void | "collect-data">;
+type LineResult = void | "collect-data" | Promise<void | "collect-data">;
 
 export interface ProtocolReader {
   send(data: string | Buffer): void;

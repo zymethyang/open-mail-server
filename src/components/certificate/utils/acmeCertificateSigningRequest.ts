@@ -71,7 +71,7 @@ function extensionRequest(hostname: string): Buffer {
   return encodeTag(0xa0, attribute);
 }
 
-export function createCertificateSigningRequestDer(hostname: string, privateKey: crypto.KeyObject): Buffer {
+function createCertificateSigningRequestDer(hostname: string, privateKey: crypto.KeyObject): Buffer {
   const publicKeyInfo = crypto.createPublicKey(privateKey).export({ type: "spki", format: "der" }) as Buffer;
   const certificationRequestInfo = sequence(encodeInteger(Buffer.from([0])), directoryName(hostname), publicKeyInfo, extensionRequest(hostname));
   const signature = crypto.sign("sha256", certificationRequestInfo, privateKey);

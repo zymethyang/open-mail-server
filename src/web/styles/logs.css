@@ -2,4 +2,4 @@
 
 .status { font-weight: 650; }
 .status.delivered, .status.accepted { color: var(--color-success); }
-.status.failed, .status.rejected, .status.queued { color: var(--color-destructive); }
+.status.failed, .status.rejected, .status.queued { color: var(--color-ink-600); font-weight: 400; }

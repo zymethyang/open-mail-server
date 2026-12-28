@@ -4,6 +4,7 @@ export {
   commitRecipientText,
   domainOf,
   extractEnvelopeAddress,
+  isDomain,
   isValidAddress,
   normalizeAddress,
   parseAddressList,

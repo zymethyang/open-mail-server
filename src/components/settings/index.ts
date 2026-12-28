@@ -172,7 +172,7 @@ function createSettingsRepository(storageDirectory: string, fallbackMaximumMessa
     },
 
     async update(input) {
-      const publicHostname = assertHostname(input.publicHostname, "Public hostname");
+      const requestedHostname = input.publicHostname === undefined ? undefined : assertHostname(input.publicHostname, "Public hostname");
       const host = assertHostname(input.relay.host, "Relay host");
       const relayConnection = requireSecureRelay(Number(input.relay.port), input.relay.security);
       if (input.relay.enabled && !host) {
@@ -182,7 +182,7 @@ function createSettingsRepository(storageDirectory: string, fallbackMaximumMessa
         const current = await readUnlocked();
         const password = input.relay.password ? input.relay.password : current.relay.password;
         const next: ServerSettings = {
-          publicHostname,
+          publicHostname: requestedHostname === undefined ? current.publicHostname : requestedHostname,
           relay: {
             enabled: input.relay.enabled,
             host,

@@ -6,6 +6,26 @@ import { isLiteralAddress, isPublicInternetAddress } from "./utils/checkedAddres
 export type { PortReachability, PublicReachability };
 
 const cache = new Map<string, { expiresAt: number; value: PublicReachability }>();
+const CACHE_SIZE_LIMIT = 1000;
+
+function evictExpiredEntries(): void {
+  const now = Date.now();
+  for (const [key, entry] of cache.entries()) {
+    if (entry.expiresAt <= now) {
+      cache.delete(key);
+    }
+  }
+}
+
+function evictOldestIfOverLimit(): void {
+  if (cache.size <= CACHE_SIZE_LIMIT) {
+    return;
+  }
+  const oldestKey = cache.keys().next().value;
+  if (oldestKey) {
+    cache.delete(oldestKey);
+  }
+}
 
 export function checkedAddressReport(address: string): { address: string; source: string } {
   const trimmed = address.trim();
@@ -29,7 +49,11 @@ export async function checkPublicPorts(publicAddress: string, ports: number[], l
   const value = listensOnlyOnLoopback(listenHost)
     ? loopbackReachability(listenHost, uniquePorts)
     : await probePublicPorts(located, uniquePorts);
+
+  evictExpiredEntries();
   cache.set(key, { expiresAt: Date.now() + 30 * 1000, value });
+  evictOldestIfOverLimit();
+
   return value;
 }
 

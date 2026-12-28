@@ -4,24 +4,27 @@ import path from "node:path";
 import { describe, it } from "node:test";
 
 const settingsClientPath = path.join(process.cwd(), "src/web/client/components/settings/index.ts");
+const certificateSectionPath = path.join(process.cwd(), "src/web/client/components/settings/certificateSection.ts");
 const settingsStylesPath = path.join(process.cwd(), "src/web/styles/settings.css");
 const gateStylesPath = path.join(process.cwd(), "src/web/styles/gate.css");
 
 describe("certificate settings mode presentation", () => {
   it("uses radio mode panels without remounting the card or entrance fade", async () => {
     const source = await readFile(settingsClientPath, "utf8");
-    assert.equal(source.includes('name="certificate-mode"'), true);
-    assert.equal(source.includes('value="upload"'), true);
-    assert.equal(source.includes('value="lets-encrypt"'), true);
-    assert.equal(source.includes("applyCertificateModePanels"), true);
-    assert.equal(source.includes("selectCertificateMode"), true);
-    assert.equal(source.includes("uploadPanel.hidden"), true);
-    assert.equal(source.includes("letsEncryptPanel.hidden"), true);
-    assert.equal(/#certificate-card["']\)\.innerHTML/.test(source), false);
-    assert.equal(source.includes("gate-entering"), false);
-    assert.equal(source.includes("page-fade"), false);
-    assert.equal(source.includes("gate-enter"), false);
-    assert.match(source, /acmeManaged\s*\?\s*"lets-encrypt"\s*:\s*"upload"/);
+    const certificateSource = await readFile(certificateSectionPath, "utf8");
+    const combined = source + certificateSource;
+    assert.equal(combined.includes('name="certificate-mode"'), true);
+    assert.equal(combined.includes('value="upload"'), true);
+    assert.equal(combined.includes('value="lets-encrypt"'), true);
+    assert.equal(combined.includes("applyCertificateModePanels"), true);
+    assert.equal(combined.includes("selectCertificateMode"), true);
+    assert.equal(certificateSource.includes("uploadPanel.hidden"), true);
+    assert.equal(certificateSource.includes("letsEncryptPanel.hidden"), true);
+    assert.equal(/#certificate-card["']\)\.innerHTML/.test(combined), false);
+    assert.equal(combined.includes("gate-entering"), false);
+    assert.equal(combined.includes("page-fade"), false);
+    assert.equal(combined.includes("gate-enter"), false);
+    assert.match(certificateSource, /acmeManaged\s*\?\s*"lets-encrypt"\s*:\s*"upload"/);
   });
 
   it("keeps certificate card and mode panels at resting opacity 1", async () => {

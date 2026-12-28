@@ -6,14 +6,15 @@ import { describe, it } from "node:test";
 const gateStylesPath = path.join(process.cwd(), "src/web/styles/gate.css");
 const indexHtmlPath = path.join(process.cwd(), "src/web/index.html");
 const webServerPath = path.join(process.cwd(), "src/components/web/index.ts");
+const middlewarePath = path.join(process.cwd(), "src/components/web/routes/middleware.ts");
 const signInClientPath = path.join(process.cwd(), "src/web/client/components/signIn/index.ts");
 
 describe("sign-in gate presentation", () => {
   it("uses the approved brand-first gate tokens, fonts, and motions", async () => {
     const styles = await readFile(gateStylesPath, "utf8");
     const html = await readFile(indexHtmlPath, "utf8");
-    assert.equal(styles.includes("--gate-ink: #0c1b2a;"), true);
-    assert.equal(styles.includes("--gate-primary: #0b57d0;"), true);
+    assert.equal(styles.includes("--gate-ink: #111111;"), true);
+    assert.equal(styles.includes("--gate-primary: #111111;"), true);
     assert.equal(styles.includes('--gate-font-display: "Outfit"'), true);
     assert.equal(styles.includes('--gate-font-body: "Work Sans"'), true);
     assert.equal(styles.includes("gate-atmosphere-drift"), true);
@@ -47,7 +48,11 @@ describe("sign-in gate presentation", () => {
   });
 
   it("narrows CSP for Google Fonts without relaxing script-src", async () => {
-    const source = await readFile(webServerPath, "utf8");
+    const [webServer, middleware] = await Promise.all([
+      readFile(webServerPath, "utf8"),
+      readFile(middlewarePath, "utf8")
+    ]);
+    const source = webServer + middleware;
     assert.equal(
       source.includes(
         "style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self'"

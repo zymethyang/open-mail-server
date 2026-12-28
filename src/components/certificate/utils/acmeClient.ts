@@ -5,7 +5,7 @@ import { createAcmeAccountKey, jsonWebKeyThumbprint, loadAcmeAccountKey, signAcm
 
 export const letsEncryptDirectoryUrl = "https://acme-v02.api.letsencrypt.org/directory";
 
-export interface AcmeDirectory {
+interface AcmeDirectory {
   newNonce: string;
   newAccount: string;
   newOrder: string;

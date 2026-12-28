@@ -9,6 +9,7 @@ import { readJson, writeJson } from "../jsonFile/index.js";
 function createSessionRepository(storageDirectory: string): SessionRepositoryContract {
   const filePath = path.join(storageDirectory, "sessions.json");
   const lifetimeMilliseconds = 7 * 24 * 60 * 60 * 1000;
+  const extensionThresholdMilliseconds = 60 * 1000;
 
   async function readSessions(): Promise<Record<string, SessionRecord>> {
     try {
@@ -53,6 +54,13 @@ function createSessionRepository(storageDirectory: string): SessionRepositoryCon
           delete sessions[identifier];
           await writeJson(filePath, { sessions });
           return null;
+        }
+        const now = Date.now();
+        const remainingMilliseconds = session.expiresAt - now;
+        if (remainingMilliseconds < lifetimeMilliseconds - extensionThresholdMilliseconds) {
+          session.expiresAt = now + lifetimeMilliseconds;
+          sessions[identifier] = session;
+          await writeJson(filePath, { sessions });
         }
         return session;
       });

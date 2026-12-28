@@ -17,6 +17,10 @@ export function domainOf(address: string): string {
   return atIndex === -1 ? "" : address.slice(atIndex + 1);
 }
 
+export function isDomain(value: string): boolean {
+  return value.length > 0 && value.length <= 253 && /^(?:[a-z0-9-]+\.)*[a-z0-9-]+$/.test(value);
+}
+
 export function splitAddress(value: string): { mailbox: string; host: string } {
   const address = normalizeAddress(value);
   const atIndex = address.lastIndexOf("@");
